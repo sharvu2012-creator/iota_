@@ -383,6 +383,9 @@ var SW_TRANSLATIONS = {
     'share.copied': 'Link copied',
     'share.copyManual': 'Copy this link: {url}',
     'share.text': "Satellite data for local problem solving — see how Punjab's fields changed from space.",
+    'listen.aria': 'Read aloud',
+    'listen.tooltip': 'Read aloud',
+    'listen.aria.focus': 'Read aloud',
     'qr.title': 'Scan this page',
     'qr.sub': 'Open iota√-1 on a phone',
     'qr.loading': 'Loading…',
@@ -813,6 +816,9 @@ var SW_TRANSLATIONS = {
     'share.copied': 'लिंक कॉपी हो गया',
     'share.copyManual': 'यह लिंक कॉपी करें: {url}',
     'share.text': 'स्थानीय समस्या के हल के लिए उपग्रह डेटा — देखें पंजाब के खेत अंतरिक्ष से कैसे बदले।',
+    'listen.aria': 'वाचन करें',
+    'listen.tooltip': 'वाचन करें',
+    'listen.aria.focus': 'वाचन करें',
     'qr.title': 'यह पेज स्कैन करें',
     'qr.sub': 'फ़ोन पर iota√-1 खोलें',
     'qr.loading': 'लोड हो रहा है…',
@@ -1032,9 +1038,6 @@ var SW_TRANSLATIONS = {
     'season.loading': 'Loading weather data…',
     'season.error': 'Weather data could not be loaded.',
     'season.prepared': 'Data prepared',
-  }
-  },
-
     'vegtl.archiveStarts': 'NASA GIBS की तस्वीरें {date} से शुरू होती हैं; पहले की तारीख़ों की तस्वीर नहीं है।'
   },
 
@@ -1401,6 +1404,9 @@ var SW_TRANSLATIONS = {
     'share.copied': 'ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ',
     'share.copyManual': 'ਇਹ ਲਿੰਕ ਕਾਪੀ ਕਰੋ: {url}',
     'share.text': 'ਥਾਂ ਦੀ ਸਮੱਸਿਆ ਦੇ ਹੱਲ ਲਈ ਸੈਟੇਲਾਈਟ ਡੇਟਾ — ਵੇਖੋ ਪੰਜਾਬ ਦੇ ਖੇਤ ਪੁਲਾੜ ਤੋਂ ਕਿਵੇਂ ਬਦਲੇ।',
+    'listen.aria': 'ਸੁਣੋ',
+    'listen.tooltip': 'ਸੁਣੋ',
+    'listen.aria.focus': 'ਸੁਣੋ',
     'qr.title': 'ਇਹ ਪੰਨਾ ਸਕੈਨ ਕਰੋ',
     'qr.sub': 'ਫ਼ੋਨ ਉੱਤੇ iota√-1 ਖੋਲ੍ਹੋ',
     'qr.loading': 'ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…',
@@ -1620,9 +1626,6 @@ var SW_TRANSLATIONS = {
     'season.loading': 'Loading weather data…',
     'season.error': 'Weather data could not be loaded.',
     'season.prepared': 'Data prepared',
-  }
-  },
-
     'vegtl.archiveStarts': 'NASA GIBS ਦੀਆਂ ਤਸਵੀਰਾਂ {date} ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ; ਪਹਿਲਾਂ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਦੀ ਤਸਵੀਰ ਨਹੀਂ ਹੈ।'
   }
 };

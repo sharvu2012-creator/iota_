@@ -38,9 +38,31 @@
     doc.addEventListener('sw:language', function () { fn(); });
   }
 
+  // Every feature below runs inside its own try/catch so a single broken
+  // feature can never stop the others from starting.
+  function featureFailed(name, err) {
+    try {
+      if (window.console && console.warn) {
+        console.warn('[iota] feature "' + name + '" failed to start:', err);
+      }
+    } catch (e) {}
+  }
+
+  // The address people should get: the live page, without a #section or
+  // tracking query string left over from the visitor's own browsing.
+  function liveUrl() {
+    try {
+      if (window.location.origin && window.location.origin !== 'null') {
+        return window.location.origin + window.location.pathname;
+      }
+    } catch (e) {}
+    return window.location.href;
+  }
+
   /* ---------------------------------------------------------
-     1. Test yourself — one question at a time
+     1. Test yourself - one question at a time
      --------------------------------------------------------- */
+  try {
   var quizData = (typeof QUIZ_DATA !== 'undefined' && QUIZ_DATA) ? QUIZ_DATA : (window.QUIZ_DATA || []);
   var QUESTIONS = quizData;
   var quizCard = doc.getElementById('quizCard');
@@ -204,10 +226,12 @@
 
     renderQuestion();
   }
+  } catch (e) { featureFailed('quiz', e); }
 
   /* ---------------------------------------------------------
      2. What a crop year looks like in Punjab
      --------------------------------------------------------- */
+  try {
   var crop = CFG.cropSeasons;
   var cropCanvas = doc.getElementById('cropChart');
 
@@ -402,6 +426,7 @@
       cropChart.update();
     });
   }
+  } catch (e) { featureFailed('crop-guide', e); }
 
   /* ---------------------------------------------------------
      3. Irrigation alert
@@ -412,6 +437,7 @@
        amber  light rain
        red    heavy rain (more than 20 mm in 3 days)
      --------------------------------------------------------- */
+  try {
   var irrCard = doc.getElementById('irrigationCard');
 
   if (irrCard) {
@@ -595,6 +621,7 @@
 
     irrLoad(irrCentre());
   }
+  } catch (e) { featureFailed('irrigation', e); }
 
   /* ---------------------------------------------------------
      3b. "Should I irrigate this week?"
@@ -607,6 +634,7 @@
        ratio >= 0.3  amber
        ratio <  0.3  red
      --------------------------------------------------------- */
+  try {
   var adviceCard = doc.getElementById('adviceCard');
 
   if (adviceCard) {
@@ -996,6 +1024,7 @@
 
     adviceRender();
   }
+  } catch (e) { featureFailed('advice', e); }
 
   /* ---------------------------------------------------------
      4. Try NDVI yourself
@@ -1003,6 +1032,7 @@
      (NIR − Red) / (NIR + Red) value, a brown → yellow → green
      swatch and one plain sentence about what the number means.
      --------------------------------------------------------- */
+  try {
   var ndviRed = doc.getElementById('ndviRed');
   var ndviNir = doc.getElementById('ndviNir');
   var ndviScore = doc.getElementById('ndviScore');
@@ -1103,9 +1133,10 @@
 
     ndviUpdate();
   }
+  } catch (e) { featureFailed('ndvi-playground', e); }
 
   /* ---------------------------------------------------------
-     7. Climate time machine — how may this place change by 2050?
+     7. Climate time machine - how may this place change by 2050?
      Three 10-year windows (1990s, 2020s, 2040s) using the Open-Meteo
      Climate API with 7 regional downscaled CMIP6 models.  No key required.
 
@@ -1141,6 +1172,7 @@
      yield, crop or sowing advice.
      Languages: all strings in en/hi/pa in translations.js, simple farmer wording.
      --------------------------------------------------------- */
+  try {
   var climateCard = doc.getElementById('climateCard');
 
   if (climateCard) {
@@ -1227,6 +1259,18 @@
     }
 
     initChart();
+
+    function showClimateError() {
+      climateData = null;
+      if (climateCaption) {
+        climateCaption.textContent = T("climate.error", "Climate data could not be loaded. Please check your connection.");
+      }
+      if (chart) {
+        try { chart.destroy(); } catch (e) {}
+        chart = null;
+      }
+      if (climateTable) climateTable.innerHTML = "";
+    }
 
     // Fetch climate data from Open-Meteo Climate API
     function fetchClimate(lat, lng) {
@@ -1439,8 +1483,6 @@
         renderClimateUI();
 
         // Language re-render will happen via onLanguage below
-      } else {
-        if (token === climateToken) showClimateError();
       }
     }
 
@@ -1559,13 +1601,43 @@
     // Initial render: ask for centre
     fetchClimate(CENTER[0], CENTER[1]);
   }
+  } catch (e) { featureFailed('climate', e); }
+
+  /* ---------------------------------------------------------
+     5. Download report (window.print)
+     --------------------------------------------------------- */
+  try {
+  var printBtn = doc.getElementById('printBtn');
+  var reportDate = doc.getElementById('reportDate');
+
+  function stampReportDate() {
+    if (!reportDate) return;
+    try {
+      reportDate.textContent = new Date().toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    } catch (e) {
+      reportDate.textContent = new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  if (printBtn) {
+    printBtn.addEventListener('click', function () {
+      stampReportDate();
       window.print();
     });
   }
 
+  window.addEventListener('beforeprint', stampReportDate);
+  stampReportDate();
+  } catch (e) { featureFailed('report-print', e); }
+
   /* ---------------------------------------------------------
      6. Share + QR code
      --------------------------------------------------------- */
+  try {
   var toastEl = doc.getElementById('siteToast');
   var toastTimer = null;
 
@@ -1613,17 +1685,6 @@
     try { ok = doc.execCommand('copy'); } catch (e) { ok = false; }
     doc.body.removeChild(area);
     return ok;
-  }
-
-  // The address people should get: the live page, without a #section or
-  // tracking query string left over from the visitor's own browsing.
-  function liveUrl() {
-    try {
-      if (window.location.origin && window.location.origin !== 'null') {
-        return window.location.origin + window.location.pathname;
-      }
-    } catch (e) {}
-    return window.location.href;
   }
 
   var shareBtn = doc.getElementById('shareBtn');
@@ -1743,11 +1804,12 @@
   doc.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' || e.key === 'Esc') closeQr();
   });
-}());
-  
+  } catch (e) { featureFailed('share-qr', e); }
+
   /* ---------------------------------------------------------
      7. Listen button — read card text with Web Speech API
      --------------------------------------------------------- */
+  try {
   // Speech synthesis state
   var synth = window.speechSynthesis;
   var isSpeaking = false;
@@ -1876,4 +1938,131 @@
   var initListenTimeout = setTimeout(function() { initListenButtons(); }, 500);
   // Re-check after language change
   onLanguage(function() { clearTimeout(initListenTimeout); initListenButtons(); });
-  })();
+  } catch (e) { featureFailed('listen', e); }
+
+  /* ---------------------------------------------------------
+     9. Low-data mode
+     --------------------------------------------------------- */
+  try {
+  var saveDataToggle = null;
+  var saveDataEnabled = false;
+  
+  // Check if save data is enabled
+  function checkSaveData() {
+    // Check navigator.connection properties
+    var isSaveDataSaver = navigator.connection && navigator.connection.saveData;
+    var isSlowConnection = navigator.connection && 
+      navigator.connection.effectiveType && 
+      (navigator.connection.effectiveType === '2g' || navigator.connection.effectiveType === 'slow-2g');
+    
+    // Also check localStorage preference
+    var localSaveData = false;
+    try {
+      localSaveData = localStorage.getItem('saveData') === 'true';
+    } catch (e) {}
+    
+    // Save data is enabled if any of the conditions are met
+    saveDataEnabled = isSaveDataSaver || isSlowConnection || localSaveData;
+    
+    // Update the toggle UI if it exists
+    if (saveDataToggle) {
+      saveDataToggle.checked = saveDataEnabled;
+      updateSaveDataUI();
+    }
+  }
+  
+  // Update the save data UI
+  function updateSaveDataUI() {
+    if (!saveDataToggle) return;
+    
+    if (saveDataEnabled) {
+      saveDataToggle.checked = true;
+      // Show the notice
+      var notice = document.querySelector('.save-data-notice');
+      if (notice) {
+        notice.style.display = 'block';
+      }
+      // Hide heavy map layers if they're auto-loaded
+      // (this is handled by the map initialization code)
+    } else {
+      saveDataToggle.checked = false;
+      // Hide the notice
+      var notice = document.querySelector('.save-data-notice');
+      if (notice) {
+        notice.style.display = 'none';
+      }
+      // Layers can be loaded manually
+    }
+  }
+  
+  // Initialize save data mode
+  checkSaveData();
+  
+  // Add save data toggle change listener
+  if (saveDataToggle) {
+    saveDataToggle.addEventListener('change', function() {
+      saveDataEnabled = this.checked;
+      updateSaveDataUI();
+      // Save preference in localStorage
+      try {
+        localStorage.setItem('saveData', saveDataEnabled ? 'true' : 'false');
+      } catch (e) {}
+    });
+  }
+  } catch (e) { featureFailed('low-data', e); }
+  
+  /* ---------------------------------------------------------
+     8. Install as an app
+     --------------------------------------------------------- */
+  try {
+  var installBtn = document.getElementById('installBtn');
+  var deferredPrompt = null;
+  
+  // Listen for the beforeinstallprompt event
+  window.addEventListener('beforeinstallprompt', function(e) {
+    // Prevent Chrome 67 and earlier from showing the mini-infobar
+    e.preventDefault();
+    // Stash the event so it can be triggered later
+    deferredPrompt = e;
+    // Show the install button
+    if (installBtn) {
+      installBtn.style.display = 'block';
+    }
+  });
+  
+  // Handle install button click
+  if (installBtn) {
+    installBtn.addEventListener('click', function() {
+      if (!deferredPrompt) return;
+      // Hide the button
+      installBtn.style.display = 'none';
+      // Show the native install dialog
+      deferredPrompt.prompt();
+      // Wait for the user to respond to the prompt
+      deferredPrompt.userChoice.then(function(result) {
+        if (result.outcome === 'accepted') {
+          // Install was successful
+          // Store preference in localStorage
+          try {
+            localStorage.setItem('pwaInstalled', 'true');
+          } catch (e) {}
+        }
+        // Clear the deferred prompt
+        deferredPrompt = null;
+      });
+    });
+  }
+  
+  // Listen for app install event
+  window.addEventListener('appinstalled', function() {
+    // Hide the install button
+    if (installBtn) {
+      installBtn.style.display = 'none';
+    }
+    // Store preference in localStorage
+    try {
+      localStorage.setItem('pwaInstalled', 'true');
+    } catch (e) {}
+  });
+  } catch (e) { featureFailed('install', e); }
+}());

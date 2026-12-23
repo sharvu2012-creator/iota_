@@ -14,6 +14,7 @@
 (function () {
   'use strict';
 
+  try {
   var doc = document;
   var host = doc.getElementById('map');
   if (!host) return;
@@ -26,22 +27,24 @@
   var CENTER = (study.center && study.center.length === 2) ? study.center : [30.9010, 75.8573];
   var ZOOM = (typeof study.zoom === 'number') ? study.zoom : 11;
   var MAX_ZOOM = 18;
+  } catch (__featErr1) { try { if (window.console && console.warn) console.warn('[iota] startup section 1 failed:', __featErr1); } catch (e) {} }
 
   // Text helper — the English wording below is always the fallback.
   function T(key, fallback, vars) {
-    try {
+  try {
       if (window.SW_I18N) return window.SW_I18N.t(key, vars, fallback);
     } catch (e) {}
     return fallback;
   }
   function langData(key) {
-    try {
+  try {
       if (window.SW_I18N && typeof window.SW_I18N.data === 'function') return window.SW_I18N.data(key);
     } catch (e) {}
     return null;
   }
   function onLanguage(fn) { doc.addEventListener('sw:language', function () { fn(); }); }
 
+  try {
   if (typeof L === 'undefined') {
     host.innerHTML = '<div class="map-fallback"><p>' +
       T('map.fallback', 'The interactive map could not load. Please refresh the page.') + '</p></div>';
@@ -58,6 +61,7 @@
   var ICON_OPACITY = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/></svg>';
   var ICON_PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg>';
   var ICON_PAUSE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  } catch (__featErr2) { try { if (window.console && console.warn) console.warn('[iota] startup section 2 failed:', __featErr2); } catch (e) {} }
 
   function isoDate(d) {
     var m = d.getMonth() + 1, day = d.getDate();
@@ -88,8 +92,10 @@
   /* ---------------------------------------------------------
      Toast
      --------------------------------------------------------- */
+  try {
   var toastEl = doc.getElementById('mapToast');
   var toastTimer = null;
+  } catch (__featErr3) { try { if (window.console && console.warn) console.warn('[iota] startup section 3 failed:', __featErr3); } catch (e) {} }
   function showToast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
@@ -115,6 +121,7 @@
   // to every moveend (see L.Map#setMaxBounds), so any drag that ends outside
   // the box is panned straight back, and maxBoundsViscosity makes the drag
   // fight the pointer on the way out. Both read as "the map snaps back".
+  try {
   var map = L.map(host, {
     center: CENTER,
     zoom: ZOOM,
@@ -142,6 +149,7 @@
      --------------------------------------------------------- */
   var centreTimer = null;
   var lastPublished = { lat: CENTER[0], lng: CENTER[1] };
+  } catch (__featErr4) { try { if (window.console && console.warn) console.warn('[iota] startup section 4 failed:', __featErr4); } catch (e) {} }
 
   function publishCentre(force) {
     var c = map.getCenter();
@@ -151,7 +159,7 @@
       if (!moved) return;
     }
     lastPublished = { lat: c.lat, lng: c.lng };
-    try {
+  try {
       doc.dispatchEvent(new CustomEvent('sw:mapcentre', {
         detail: { lat: c.lat, lng: c.lng }
       }));
@@ -159,6 +167,7 @@
   }
 
   // Debounced: a drag fires moveend repeatedly while the finger is down.
+  try {
   map.on('moveend zoomend', function () {
     if (centreTimer) window.clearTimeout(centreTimer);
     centreTimer = window.setTimeout(function () { publishCentre(false); }, 800);
@@ -209,10 +218,12 @@
   });
   var IMERG_DATES = [daysAgo(1), daysAgo(3), daysAgo(6), null];
   var imergIdx = 0, imergWarned = false;
+  } catch (__featErr5) { try { if (window.console && console.warn) console.warn('[iota] startup section 5 failed:', __featErr5); } catch (e) {} }
   function setImerg(i) {
     var t = IMERG_DATES[i] || 'default';
     rainfall.setUrl(GIBS + 'IMERG_Precipitation_Rate/default/' + t + '/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png');
   }
+  try {
   setImerg(0);
 
   // NASA MODIS Terra NDVI (8-day composite) — a recent date.
@@ -222,10 +233,12 @@
   });
   var VEG_DATES = [daysAgo(10), daysAgo(18), daysAgo(26), null];
   var vegIdx = 0, vegWarned = false;
+  } catch (__featErr6) { try { if (window.console && console.warn) console.warn('[iota] startup section 6 failed:', __featErr6); } catch (e) {} }
   function setVeg(i) {
     var t = VEG_DATES[i] || 'default';
     veg.setUrl(GIBS + 'MODIS_Terra_NDVI_8Day/default/' + t + '/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png');
   }
+  try {
   setVeg(0);
 
   // RainViewer rain radar — URL is filled in from the API response.
@@ -245,6 +258,7 @@
     { name: 'NASA IMERG rainfall', key: 'map.imergName', layer: rainfall, input: null },
     { name: 'MODIS NDVI', key: 'map.ndviName', layer: veg, input: null }
   ];
+  } catch (__featErr7) { try { if (window.console && console.warn) console.warn('[iota] startup section 7 failed:', __featErr7); } catch (e) {} }
   function metaFor(layer) {
     for (var i = 0; i < overlayMeta.length; i++) { if (overlayMeta[i].layer === layer) return overlayMeta[i]; }
     return null;
@@ -255,9 +269,11 @@
   }
 
   /* ---------- Controls ---------- */
+  try {
   L.control.zoom({ position: 'topright' }).addTo(map);
   L.control.layers(baseLayers, overlays, { position: 'topright', collapsed: true }).addTo(map);
   L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 140 }).addTo(map);
+  } catch (__featErr8) { try { if (window.console && console.warn) console.warn('[iota] startup section 8 failed:', __featErr8); } catch (e) {} }
 
   // Leaflet's own buttons get a translated accessible name.
   function labelMapControls() {
@@ -277,6 +293,7 @@
       layers.setAttribute('title', T('map.layers', 'Map layers'));
     }
   }
+  try {
   labelMapControls();
   onLanguage(labelMapControls);
 
@@ -334,6 +351,7 @@
   var layerFacts = CFG.layerFacts || {};
   var infoPop = null;
   var infoBtn = null;
+  } catch (__featErr9) { try { if (window.console && console.warn) console.warn('[iota] startup section 9 failed:', __featErr9); } catch (e) {} }
 
   // Hindi / Punjabi facts live in js/translations.js; English in js/config.js.
   function factsFor(name) {
@@ -455,6 +473,7 @@
     });
   }
 
+  try {
   setupLayerInfo();
   map.on('layeradd layerremove', function () { closeLayerInfo(); setupLayerInfo(); });
 
@@ -497,18 +516,21 @@
   var COMPARE_HINT = 'Press “Pick two spots”, then tap any two places on the map.';
   var COMPARE_COLORS = ['#2e9e5b', '#2a7fba'];
   var COMPARE_LETTERS = ['A', 'B'];
+  } catch (__featErr10) { try { if (window.console && console.warn) console.warn('[iota] startup section 10 failed:', __featErr10); } catch (e) {} }
 
   function compareHintText() { return T('compare.hint', COMPARE_HINT); }
   function spotName(i) {
     return T(i === 0 ? 'compare.spotA' : 'compare.spotB', i === 0 ? 'Spot A' : 'Spot B');
   }
 
+  try {
   var compareArmed = false;
   var comparePts = [];
   var compareMarkers = [];
   var compareChart = null;
   var compareToken = 0;
   var lastCompare = null;
+  } catch (__featErr11) { try { if (window.console && console.warn) console.warn('[iota] startup section 11 failed:', __featErr11); } catch (e) {} }
 
   function comparePin(letter, colour) {
     return L.divIcon({
@@ -678,6 +700,7 @@
       });
   }
 
+  try {
   if (compareStart) {
     compareStart.addEventListener('click', function () {
       resetCompare();
@@ -765,6 +788,7 @@
   map.on('locationerror', function () {
     showToast(T('map.locateFail', 'Could not get your location. Check your browser permissions.'));
   });
+  } catch (__featErr12) { try { if (window.console && console.warn) console.warn('[iota] startup section 12 failed:', __featErr12); } catch (e) {} }
 
   function toggleFullscreen(el) {
     if (!el) return;
@@ -778,8 +802,10 @@
     }
   }
   function onFsChange() { window.setTimeout(function () { map.invalidateSize(); }, 150); }
+  try {
   doc.addEventListener('fullscreenchange', onFsChange);
   doc.addEventListener('webkitfullscreenchange', onFsChange);
+  } catch (__featErr13) { try { if (window.console && console.warn) console.warn('[iota] startup section 13 failed:', __featErr13); } catch (e) {} }
 
   /* ---------- Layer failure handling ---------- */
   function guardBase(layer, nameKey, name) {
@@ -795,9 +821,11 @@
       }
     });
   }
+  try {
   guardBase(satellite, 'map.esri', 'Esri satellite imagery');
   guardBase(sentinel, 'map.s2', 'Sentinel-2 cloudless imagery');
   guardBase(streets, 'map.osm', 'OpenStreetMap streets');
+  } catch (__featErr14) { try { if (window.console && console.warn) console.warn('[iota] startup section 14 failed:', __featErr14); } catch (e) {} }
 
   function disableOverlay(layer, nameKey, name) {
     if (map.hasLayer(layer)) map.removeLayer(layer);
@@ -805,6 +833,7 @@
     showToast(T('map.overlayFail', '{name} could not be loaded, so it was turned off.', { name: T(nameKey, name) }));
   }
 
+  try {
   rainfall.on('tileerror', function () {
     if (imergIdx < IMERG_DATES.length - 1) {
       imergIdx += 1;
@@ -841,6 +870,7 @@
   var tmEl = doc.getElementById('radarTimemachine');
   var tmLabel = doc.getElementById('radarTimeLabel');
   var tmPlay = doc.getElementById('radarPlay');
+  } catch (__featErr15) { try { if (window.console && console.warn) console.warn('[iota] startup section 15 failed:', __featErr15); } catch (e) {} }
 
   function frameLabel(t) {
     var d = new Date(t * 1000);
@@ -876,6 +906,7 @@
     }, 700);
     setPlayState(true);
   }
+  try {
   if (tmPlay) {
     tmPlay.addEventListener('click', function () {
       if (radarTimer) stopRadar(); else playRadar();
@@ -939,6 +970,7 @@
     iconAnchor: [11, 11],
     popupAnchor: [0, -12]
   });
+  } catch (__featErr16) { try { if (window.console && console.warn) console.warn('[iota] startup section 16 failed:', __featErr16); } catch (e) {} }
 
   function advice(nextDays) {
     var idx = -1;
@@ -1121,6 +1153,7 @@
      plain spherical-excess formula (Leaflet has no area helper of
      its own) — no extra library, no download.
      --------------------------------------------------------- */
+  try {
   var measureStart = doc.getElementById('measureStart');
   var measureClear = doc.getElementById('measureClear');
   var measureHint = doc.getElementById('measureHint');
@@ -1137,7 +1170,8 @@
   var MEASURE_STYLE = { color: '#2e9e5b', weight: 2.5, fillColor: '#2e9e5b', fillOpacity: 0.18 };
   var M2_PER_ACRE = 4046.8564224;      // international acre
   var M2_PER_HECTARE = 10000;
-  var EARTH_RADIUS = 6378137;          // metres (WGS84 equatorial radius)
+  var EARTH_RADIUS = 6378137;
+  } catch (__featErr17) { try { if (window.console && console.warn) console.warn('[iota] startup section 17 failed:', __featErr17); } catch (e) {} }          // metres (WGS84 equatorial radius)
 
   // Area of a polygon on a sphere, in square metres:
   //   A = R²/2 · |Σ (λ₂ − λ₁)(2 + sin φ₁ + sin φ₂)|
@@ -1182,7 +1216,7 @@
     // "Should I irrigate this week?" card).
     if (measurePts.length >= 3) {
       var centre = L.polygon(measurePts).getBounds().getCenter();
-      try {
+   try {
         doc.dispatchEvent(new CustomEvent('sw:fieldcentre', {
           detail: { lat: centre.lat, lng: centre.lng }
         }));
@@ -1241,7 +1275,7 @@
     fieldState.mode = 'manual';
     fieldState.manual = null;
     fieldRender();
-    try {
+  try {
       doc.dispatchEvent(new CustomEvent('sw:fieldcentre', { detail: null }));
     } catch (e) {}
   }
@@ -1264,6 +1298,7 @@
     }
   }
 
+  try {
   if (measureStart) {
     measureStart.addEventListener('click', function () { measureSetActive(!measureOn); });
   }
@@ -1306,6 +1341,7 @@
   var fieldMeaning = doc.getElementById('fieldNdviMeaning');
 
   var fieldState = { mode: 'manual', manual: null, regional: null };
+  } catch (__featErr18) { try { if (window.console && console.warn) console.warn('[iota] startup section 18 failed:', __featErr18); } catch (e) {} }
 
   /* ONE PLACE TO CHANGE when a real per-field API exists.
      Give this function the outlined field and return an NDVI number.
@@ -1316,14 +1352,14 @@
   }
 
   function regionalNdvi() {
-    try {
+  try {
       var sd = window.StudyData;
       if (sd && typeof sd.latestNdvi === 'function') {
         var value = sd.latestNdvi();
         if (typeof value === 'number' && isFinite(value)) return value;
       }
     } catch (e) {}
-    try {
+  try {
       if (window.CONFIG && window.CONFIG.results && typeof window.CONFIG.results.ndviTo === 'number') {
         return window.CONFIG.results.ndviTo;
       }
@@ -1390,6 +1426,7 @@
     fieldRender();
   }
 
+  try {
   if (fieldInput) fieldInput.addEventListener('input', fieldTyped);
   if (fieldInput) fieldInput.addEventListener('change', fieldTyped);
   if (fieldRegionalBtn) {
@@ -1411,7 +1448,7 @@
     // In compare mode a tap drops a pin instead of opening the forecast.
     if (compareArmed) { addComparePoint(e.latlng); return; }
     // Tell the page which spot was clicked (used by the irrigation card).
-    try {
+  try {
       doc.dispatchEvent(new CustomEvent('sw:mappoint', {
         detail: { lat: e.latlng.lat, lng: e.latlng.lng }
       }));
@@ -1427,6 +1464,7 @@
   var searchClear = doc.getElementById('mapSearchClear');
   var searchTimer = null;
   var searchAbort = null;
+  } catch (__featErr19) { try { if (window.console && console.warn) console.warn('[iota] startup section 19 failed:', __featErr19); } catch (e) {} }
 
   function closeResults() {
     if (!searchResults) return;
@@ -1486,6 +1524,7 @@
       .catch(function () { if (searchAbort === ctrl) renderResults([]); });
   }
 
+  try {
   if (searchInput) {
     searchInput.addEventListener('input', function () {
       var q = searchInput.value.trim();
@@ -1655,7 +1694,7 @@
       var p = String(iso).split('-');
       if (p.length !== 3) return String(iso);
       var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
-      try {
+   try {
         return d.toLocaleDateString(tlLocale(), {
           day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
         });
@@ -1930,4 +1969,5 @@
       compareChart.update();
     }
   });
+  } catch (__featErr20) { try { if (window.console && console.warn) console.warn('[iota] startup section 20 failed:', __featErr20); } catch (e) {} }
 })();

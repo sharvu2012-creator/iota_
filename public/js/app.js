@@ -7,7 +7,9 @@
 (function () {
   'use strict';
 
+  try {
   var doc = document;
+  } catch (__featErr1) { try { if (window.console && console.warn) console.warn('[iota] startup section 1 failed:', __featErr1); } catch (e) {} }
 
   /* ---------------------------------------------------------
      Translation helpers
@@ -15,13 +17,13 @@
      not loaded (or was blocked), so the page never breaks.
      --------------------------------------------------------- */
   function tr(key, fallback, vars) {
-    try {
+  try {
       if (window.SW_I18N) return window.SW_I18N.t(key, vars, fallback);
     } catch (e) {}
     return fallback;
   }
   function langName() {
-    try {
+  try {
       if (window.SW_I18N) return window.SW_I18N.name();
     } catch (e) {}
     return 'English';
@@ -30,14 +32,21 @@
   /* ---------------------------------------------------------
      Splash screen
      --------------------------------------------------------- */
-  var splash = doc.getElementById('splash-screen');
-  if (splash) {
-    var dismissSplash = function () {
-      if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
-    };
-    window.addEventListener('load', function () { window.setTimeout(dismissSplash, 2800); });
-    window.setTimeout(dismissSplash, 6000);
-  }
+  try {
+ try {
+    var splash = doc.getElementById('splash-screen');
+    if (splash) {
+      var dismissSplash = function () {
+    try {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        } catch (e) {}
+      };
+      window.addEventListener('load', function () { window.setTimeout(dismissSplash, 2800); });
+      // Safety fallback well inside the 4 s limit; the inline watchdog in
+      // index.html also removes the splash even if this script never runs.
+      window.setTimeout(dismissSplash, 3500);
+    }
+  } catch (e) {}
 
   /* ---------------------------------------------------------
      Navbar
@@ -46,6 +55,7 @@
   var toggle = doc.getElementById('mobileMenuBtn');
   var nav = doc.getElementById('primaryNav');
   var DESKTOP_BREAKPOINT = 900;
+  } catch (__featErr2) { try { if (window.console && console.warn) console.warn('[iota] startup section 2 failed:', __featErr2); } catch (e) {} }
 
   function isOpen() { return !!(header && header.classList.contains('nav-open')); }
   function setOpen(open) {
@@ -55,6 +65,7 @@
   }
   function closeNav() { setOpen(false); }
 
+  try {
   if (toggle) toggle.addEventListener('click', function () { setOpen(!isOpen()); });
   if (nav) nav.addEventListener('click', function (e) { if (e.target.closest('a')) closeNav(); });
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNav(); });
@@ -72,6 +83,7 @@
   var charts = [];
   var root = doc.documentElement;
   var themeToggle = doc.getElementById('themeToggle');
+  } catch (__featErr3) { try { if (window.console && console.warn) console.warn('[iota] startup section 3 failed:', __featErr3); } catch (e) {} }
 
   function readTheme() {
     var cs = getComputedStyle(root);
@@ -105,7 +117,7 @@
     refreshThemeLabel();
     updateChartTheme();
     // Let other modules (the map) restyle themselves too.
-    try {
+  try {
       doc.dispatchEvent(new CustomEvent('sw:themechange', { detail: { theme: theme } }));
     } catch (e) {}
   }
@@ -119,6 +131,7 @@
       : tr('theme.dark', 'Switch to dark mode'));
   }
 
+  try {
   var storedTheme = null;
   try { storedTheme = window.localStorage.getItem('sw-theme'); } catch (e) {}
   var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -154,6 +167,7 @@
   // Conversation memory: the last few turns are sent with each new question
   // so follow-ups keep their context. The answers themselves are never cut.
   var chatHistory = [];
+  } catch (__featErr4) { try { if (window.console && console.warn) console.warn('[iota] startup section 4 failed:', __featErr4); } catch (e) {} }
   function rememberTurn(q, a) {
     chatHistory.push({ role: 'user', text: q }, { role: 'assistant', text: a });
     if (chatHistory.length > 16) chatHistory = chatHistory.slice(-16);
@@ -234,7 +248,7 @@
   // Extra context sent alongside the question. Safe when the config hasn't
   // loaded yet — JSON.stringify simply drops an undefined value.
   function chatResults() {
-    try {
+  try {
       return (window.CONFIG && window.CONFIG.results) || null;
     } catch (e) {
       return null;
@@ -244,9 +258,11 @@
   /* ---------------------------------------------------------
      AI tutor — timeout, language, offline answers, thinking state
      --------------------------------------------------------- */
+  try {
   var CHAT_TIMEOUT_MS = 15000;
   var chatSend = doc.getElementById('chatSend');
   var chatThinking = false;
+  } catch (__featErr5) { try { if (window.console && console.warn) console.warn('[iota] startup section 5 failed:', __featErr5); } catch (e) {} }
 
   // The tutor answers in the language the visitor is reading. The server
   // only forwards `question`, so the instruction travels in the question.
@@ -320,7 +336,7 @@
     var controller = null;
     var timer = null;
 
-    try {
+  try {
       if (typeof AbortController !== 'undefined') {
         controller = new AbortController();
         timer = window.setTimeout(function () {
@@ -381,6 +397,7 @@
     }
   }
 
+  try {
   if (chatForm) {
     chatForm.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -401,6 +418,7 @@
      buttons simply stay hidden.
      --------------------------------------------------------- */
   var SPEAKER_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l5-3.5v12l-5-3.5H4z"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/></svg>';
+  } catch (__featErr6) { try { if (window.console && console.warn) console.warn('[iota] startup section 6 failed:', __featErr6); } catch (e) {} }
 
   function dispatchToast(message) {
     if (!message) return;
@@ -413,10 +431,12 @@
   }
 
   /* ---------- microphone ---------- */
+  try {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var chatMic = doc.getElementById('chatMic');
   var recognition = null;
   var listening = false;
+  } catch (__featErr7) { try { if (window.console && console.warn) console.warn('[iota] startup section 7 failed:', __featErr7); } catch (e) {} }
 
   function refreshMic() {
     if (!chatMic) return;
@@ -427,6 +447,7 @@
     chatMic.classList.toggle('is-listening', listening);
   }
 
+  try {
   if (chatMic) {
     if (!SR) {
       chatMic.hidden = true;           // quietly: no speech recognition here
@@ -464,7 +485,7 @@
             try { recognition.stop(); } catch (e) {}
             return;
           }
-          try {
+     try {
             recognition.lang = speechCode();
             recognition.start();
           } catch (e) {
@@ -482,9 +503,10 @@
   var canSpeak = (typeof window.speechSynthesis !== 'undefined') &&
     (typeof window.SpeechSynthesisUtterance === 'function');
   var speakingWrap = null;
+  } catch (__featErr8) { try { if (window.console && console.warn) console.warn('[iota] startup section 8 failed:', __featErr8); } catch (e) {} }
 
   function voiceFor(code) {
-    try {
+  try {
       var want = String(code || 'en').slice(0, 2).toLowerCase();
       var voices = window.speechSynthesis.getVoices() || [];
       for (var i = 0; i < voices.length; i++) {
@@ -545,7 +567,7 @@
       stopSpeaking();
       var text = wrap.__speakText || '';
       if (!text) return;
-      try {
+   try {
         var utter = new window.SpeechSynthesisUtterance(text);
         var code = speechCode();
         utter.lang = code;
@@ -567,6 +589,7 @@
     tools.appendChild(btn);
   }
   // The greeting bubble is already in the page when this script runs.
+  try {
   if (canSpeak && chatMessages) {
     Array.prototype.forEach.call(chatMessages.querySelectorAll('.bubble--bot'), attachSpeak);
   }
@@ -616,6 +639,7 @@
   var fbAlt = doc.getElementById('fbAlt');
   var fbLink = doc.getElementById('fbLink');
   var fbTrigger = null;
+  } catch (__featErr9) { try { if (window.console && console.warn) console.warn('[iota] startup section 9 failed:', __featErr9); } catch (e) {} }
 
   // A link is "not filled in yet" when it is missing, empty, or still the
   // placeholder from js/config.js.
@@ -630,7 +654,7 @@
 
     var embed = null;
     var formLink = null;
-    try {
+  try {
       embed = window.CONFIG && window.CONFIG.feedbackFormEmbedUrl;
       formLink = window.CONFIG && window.CONFIG.feedbackFormLink;
     } catch (e) {}
@@ -666,6 +690,7 @@
     if (fbTrigger && typeof fbTrigger.focus === 'function') fbTrigger.focus();
   }
 
+  try {
   if (fbModal) {
     if (fbClose) fbClose.addEventListener('click', closeFeedbackModal);
     // Clicking the dark backdrop closes it.
@@ -682,6 +707,7 @@
     if (e.key !== 'Escape' && e.key !== 'Esc') return;
     closeFeedbackModal();
   });
+  } catch (__featErr10) { try { if (window.console && console.warn) console.warn('[iota] startup section 10 failed:', __featErr10); } catch (e) {} }
 
   /* ---------------------------------------------------------
      12. Farmers' group link
@@ -700,11 +726,13 @@
   }
 
   // Point the menu link at the configured group as soon as it is set.
+  try {
   if (fabGroup) {
     var groupHref = null;
     try { groupHref = window.CONFIG && window.CONFIG.whatsappLink; } catch (err) {}
     fabGroup.setAttribute('href', isPlaceholder(groupHref) ? '#' : groupHref);
   }
+  } catch (__featErr11) { try { if (window.console && console.warn) console.warn('[iota] startup section 11 failed:', __featErr11); } catch (e) {} }
 
   function fabIsOpen() { return !!(fabMenu && !fabMenu.hidden); }
 
@@ -765,6 +793,7 @@
     if (fsEl) { fabClose(false); hideFabTip(); }
   }
 
+  try {
   if (fabBtn && fabMenu) {
     fabBtn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -837,7 +866,8 @@
      --------------------------------------------------------- */
   var chatPop = doc.getElementById('ai-tutor');
   var chatPopClose = doc.getElementById('chatPopClose');
-  var chatPopTrigger = null;      // focus goes back here on close
+  var chatPopTrigger = null;
+  } catch (__featErr12) { try { if (window.console && console.warn) console.warn('[iota] startup section 12 failed:', __featErr12); } catch (e) {} }      // focus goes back here on close
 
   function chatPopIsOpen() { return !!(chatPop && !chatPop.hidden); }
 
@@ -866,6 +896,7 @@
     }
   }
 
+  try {
   if (chatPop) {
     if (chatPopClose) {
       chatPopClose.addEventListener('click', function () { closeAskPopup(true); });
@@ -892,6 +923,7 @@
      table, cards, charts and printed report cannot disagree.
      --------------------------------------------------------- */
   var SD = window.StudyData || null;
+  } catch (__featErr13) { try { if (window.console && console.warn) console.warn('[iota] startup section 13 failed:', __featErr13); } catch (e) {} }
 
   function setText(id, text) {
     var el = doc.getElementById(id);
@@ -910,7 +942,9 @@
     setText(wordId, tr(key, word));
   }
 
+  try {
   var LAND_NAMES = { cropland: 'Cropland', vegetation: 'Vegetation', water: 'Water', builtup: 'Built-up' };
+  } catch (__featErr14) { try { if (window.console && console.warn) console.warn('[iota] startup section 14 failed:', __featErr14); } catch (e) {} }
   function landLabel(id) { return tr('land.' + id, LAND_NAMES[id] || id); }
 
   function renderStatus() {
@@ -1004,9 +1038,11 @@
   /* ---------------------------------------------------------
      5. Results — Chart.js charts from the same study data
      --------------------------------------------------------- */
+  try {
   var ndviChart = null;
   var landChart = null;
   var sameChart = null;
+  } catch (__featErr15) { try { if (window.console && console.warn) console.warn('[iota] startup section 15 failed:', __featErr15); } catch (e) {} }
 
   // The server only answers in one language per request; charts keep
   // numbers as numbers, and translated labels are refreshed on change.
@@ -1014,7 +1050,7 @@
     var code = 'en';
     try { if (window.SW_I18N) code = window.SW_I18N.lang(); } catch (e) {}
     var loc = code === 'hi' ? 'hi-IN' : (code === 'pa' ? 'pa-IN' : 'en-GB');
-    try {
+  try {
       return new Date(year, month - 1, 15).toLocaleDateString(loc, { month: 'short' }) + ' ' + year;
     } catch (e) {
       return String(year);
@@ -1022,6 +1058,7 @@
   }
 
   // Draws the NDVI value above every point — no extra plugin needed.
+  try {
   var pointLabelsPlugin = {
     id: 'swPointLabels',
     afterDatasetsDraw: function (chart) {
@@ -1042,6 +1079,7 @@
       ctx.restore();
     }
   };
+  } catch (__featErr16) { try { if (window.console && console.warn) console.warn('[iota] startup section 16 failed:', __featErr16); } catch (e) {} }
 
   function sameMonthRows() {
     return SD ? SD.sameMonthScenes() : [];
@@ -1206,6 +1244,7 @@
     }
   }
 
+  try {
   renderStudyText();
   buildCharts();
 
@@ -1229,6 +1268,7 @@
      --------------------------------------------------------- */
   var offlineNote = doc.getElementById('offlineNote');
   var chatOffline = doc.getElementById('chatOffline');
+  } catch (__featErr17) { try { if (window.console && console.warn) console.warn('[iota] startup section 17 failed:', __featErr17); } catch (e) {} }
 
   function syncOnline() {
     var offline = (typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -1236,6 +1276,7 @@
     if (chatOffline) chatOffline.hidden = !offline;
     doc.body.classList.toggle('is-offline', offline);
   }
+  try {
   window.addEventListener('online', syncOnline);
   window.addEventListener('offline', syncOnline);
   syncOnline();
@@ -1271,4 +1312,5 @@
     }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
     reveals.forEach(function (el) { io.observe(el); });
   }
+  } catch (__featErr18) { try { if (window.console && console.warn) console.warn('[iota] startup section 18 failed:', __featErr18); } catch (e) {} }
 })();
